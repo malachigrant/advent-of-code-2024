@@ -1,14 +1,5 @@
 import { sumReducer } from '../../../utils/ReducerUtil';
 
-enum ButtonTypes {
-  Digit,
-  Multiply,
-  Divide,
-  Replace,
-  Octal,
-  Back,
-}
-
 function createButtonFunction(str: string): (currentNumber: string) => string {
   if (str.match(/\[\d+\]/)) {
     const digit = parseInt(str.match(/\d+/)![0], 10);
@@ -59,40 +50,21 @@ function part2CreateButtonFnWrapper(
   };
 }
 
-export function part1(lines: string[]) {
-  const buttonFns = lines[0].split(' ').map((str) => createButtonFunction(str));
-  const btnCount = buttonFns.length;
-  const permutations = [];
-  for (let i = 0; i < btnCount; i++) {
-    permutations.push([i]);
-    for (let j = 0; j < btnCount; j++) {
-      permutations.push([i, j]);
-      for (let k = 0; k < btnCount; k++) {
-        permutations.push([i, j, k]);
-      }
-    }
-  }
-  const results = new Set();
-  for (const perm of permutations) {
-    let currentNumber = '';
-    for (const index of perm) {
-      const fn = buttonFns[index];
-      currentNumber = fn(currentNumber);
-    }
-    results.add(Number(currentNumber));
-  }
-  return [...results.values()].reduce(sumReducer);
-}
-
-export function part2(lines: string[]) {
+function findNumbers(lines: string[], isPart2: boolean): number {
   const buttonFns = lines[0]
     .split(' ')
     .map((str) => createButtonFunction(str))
-    .map((fn) => part2CreateButtonFnWrapper(fn));
+    .map((fn) => {
+      if (isPart2) {
+        return part2CreateButtonFnWrapper(fn);
+      }
+      return fn;
+    });
   const foundNumbers = new Set<number>();
   let checkingNumbers = new Set<number>();
   checkingNumbers.add(0);
-  while (checkingNumbers.size > 0) {
+  let i = 0;
+  while ((isPart2 && checkingNumbers.size > 0) || (i < 3 && !isPart2)) {
     const newCheckingNumbers = new Set<number>();
     for (const num of checkingNumbers) {
       for (const fn of buttonFns) {
@@ -103,6 +75,15 @@ export function part2(lines: string[]) {
       }
     }
     checkingNumbers = newCheckingNumbers;
+    i++;
   }
   return [...foundNumbers.values()].reduce(sumReducer);
+}
+
+export function part1(lines: string[]) {
+  return findNumbers(lines, false);
+}
+
+export function part2(lines: string[]) {
+  return findNumbers(lines, true);
 }

@@ -70,6 +70,9 @@ if (repeatLast) {
       initial: initialYearIndex === -1 ? 0 : initialYearIndex,
     },
   ]);
+  if (!yearPrompt) {
+    exit();
+  }
 
   const days = await readdir(path.join(__dirname, '../year', yearPrompt));
   const initialDayIndex = days.findIndex(
@@ -85,6 +88,9 @@ if (repeatLast) {
       initial: initialDayIndex === -1 ? 0 : initialDayIndex,
     },
   ]);
+  if (!dayPrompt) {
+    exit();
+  }
   day = dayPrompt;
   year = yearPrompt;
 }
